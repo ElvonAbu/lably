@@ -1,0 +1,9 @@
+{
+  "appId": "com.lably.app",
+  "appName": "LABLY",
+  "webDir": "dist",
+  "server": {
+    "url": "https://hazy-unsuited-resident.ngrok-free.dev",
+    "cleartext": false
+  }
+}

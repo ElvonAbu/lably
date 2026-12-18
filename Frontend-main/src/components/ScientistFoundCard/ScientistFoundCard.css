@@ -1,0 +1,424 @@
+/* Bottom sheet shown once a scientist has accepted the request.
+   Its outer height matches the request-status sheet. */
+.scientist-found-sheet{
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:0;
+  pointer-events:auto;
+  background:var(--surface);
+  border-radius:28px 28px 0 0;
+  box-shadow:0 -8px 40px rgba(20,12,36,.14);
+  box-sizing:border-box;
+  max-height:min(66vh, 600px);
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  animation:scientistFoundUp .35s cubic-bezier(.32,.72,0,1);
+}
+
+@keyframes scientistFoundUp{
+  from{transform:translateY(100%);}
+  to{transform:translateY(0);}
+}
+
+.scientist-found-handle{
+  width:44px;
+  height:5px;
+  border-radius:999px;
+  background:var(--border);
+  margin:.75rem auto 0;
+  flex-shrink:0;
+}
+
+.scientist-found-scroll{
+  flex:1;
+  min-height:0;
+  overflow-y:auto;
+  padding:0 clamp(1.2rem,4vw,1.8rem) .6rem;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(120,110,140,.35) transparent;
+}
+
+.scientist-found-top{
+  padding:.9rem 0 1rem;
+  border-bottom:1px solid var(--border);
+}
+
+.scientist-found-eyebrow{
+  display:flex;
+  align-items:center;
+  gap:.5rem;
+  margin:0 0 .45rem;
+  font-size:clamp(.78rem,.3vw + .72rem,.88rem);
+  font-weight:600;
+  letter-spacing:.02em;
+  color:var(--primary);
+}
+
+/* small live dot that gently pulses */
+.scientist-found-live{
+  position:relative;
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:var(--primary);
+}
+.scientist-found-live::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:50%;
+  background:var(--primary);
+  animation:scientistFoundLive 1.8s ease-out infinite;
+}
+@keyframes scientistFoundLive{
+  0%{ transform:scale(1); opacity:.6; }
+  100%{ transform:scale(3); opacity:0; }
+}
+
+.scientist-found-title{
+  display:flex;
+  align-items:baseline;
+  flex-wrap:wrap;
+  gap:.55rem;
+  margin:0 0 .8rem;
+  font-size:clamp(1.25rem,3.6vw,1.6rem);
+  font-weight:700;
+  line-height:1.2;
+  color:var(--text);
+}
+
+.scientist-found-eta{
+  display:inline-flex;
+  align-items:baseline;
+  gap:.25rem;
+  padding:.15rem .7rem .2rem;
+  border-radius:12px;
+  background:#F1E8FE;
+  color:var(--primary);
+  font-size:.62em;
+  font-weight:600;
+}
+.scientist-found-eta strong{
+  font-size:1.55em;
+  font-weight:800;
+  line-height:1;
+  font-variant-numeric:tabular-nums;
+}
+
+.scientist-found-ids{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:.5rem .8rem;
+}
+
+.scientist-found-sample{
+  margin:0;
+  font-size:clamp(.88rem,.4vw + .8rem,1rem);
+  font-weight:500;
+  color:var(--text);
+}
+
+.scientist-found-reg{
+  display:inline-block;
+  background:#E3E3E6;
+  color:var(--text);
+  font-size:clamp(.8rem,.4vw + .72rem,.92rem);
+  font-weight:500;
+  padding:.28rem .55rem;
+  border-radius:6px;
+}
+
+/* ---------- scientist: photo, name, call / message ---------- */
+
+.scientist-found-person{
+  display:flex;
+  align-items:center;
+  gap:.9rem;
+  margin:1rem 0 .9rem;
+  padding:.75rem .85rem;
+  background:#F7F3FE;
+  border:1px solid #EBDDFD;
+  border-radius:18px;
+}
+
+.scientist-found-avatar-wrap{
+  position:relative;
+  flex-shrink:0;
+}
+
+.scientist-found-avatar{
+  width:clamp(48px,13vw,58px);
+  height:clamp(48px,13vw,58px);
+  border-radius:50%;
+  overflow:hidden;
+  border:2px solid #fff;
+  box-shadow:0 2px 8px rgba(122,17,241,.18);
+}
+
+.scientist-found-avatar-photo,
+.scientist-found-avatar-fallback{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+.scientist-found-online{
+  position:absolute;
+  right:1px;
+  bottom:1px;
+  width:12px;
+  height:12px;
+  border-radius:50%;
+  background:#22C55E;
+  border:2px solid #fff;
+}
+
+.scientist-found-person-text{
+  flex:1;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:.15rem;
+}
+
+.scientist-found-person-name{
+  font-size:clamp(.95rem,.4vw + .86rem,1.08rem);
+  font-weight:700;
+  color:var(--text);
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.scientist-found-person-role{
+  font-size:clamp(.76rem,.3vw + .7rem,.86rem);
+  color:#8D8D96;
+}
+
+.scientist-found-person-actions{
+  display:flex;
+  gap:.6rem;
+  flex-shrink:0;
+}
+
+.scientist-found-round{
+  position:relative;
+  width:clamp(40px,11vw,46px);
+  height:clamp(40px,11vw,46px);
+  border-radius:50%;
+  border:none;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:var(--primary);
+  color:#fff;
+  cursor:pointer;
+  box-shadow:0 6px 14px rgba(122,17,241,.28);
+  transition:transform .15s ease, background .15s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.scientist-found-round:hover{ background:var(--primary-hover); }
+.scientist-found-round:active{ transform:scale(.93); }
+.scientist-found-round:focus-visible{
+  outline:3px solid rgba(123,46,255,.35);
+  outline-offset:2px;
+}
+
+.scientist-found-unread{
+  position:absolute;
+  top:1px;
+  right:1px;
+  width:11px;
+  height:11px;
+  border-radius:50%;
+  background:#E5484D;
+  border:2px solid #fff;
+}
+
+/* ---------- rows ---------- */
+
+.scientist-found-list{
+  margin-bottom:.6rem;
+}
+
+.scientist-found-row{
+  width:100%;
+  display:flex;
+  align-items:center;
+  gap:.9rem;
+  background:none;
+  border:none;
+  padding:.6rem .1rem;
+  font-family:inherit;
+  font-size:clamp(.92rem,.4vw + .84rem,1.05rem);
+  font-weight:500;
+  text-align:left;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+
+.scientist-found-row-icon{
+  width:26px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+}
+
+.scientist-found-row-text{
+  flex:1;
+}
+
+.scientist-found-row-primary{ color:var(--primary); }
+.scientist-found-row-muted{ color:#8D8D96; }
+.scientist-found-row-plus{ color:#111; }
+.scientist-found-row-muted svg:last-child{ color:#111; }
+
+.scientist-found-row-sos{
+  color:#C0392B;
+  margin-top:.9rem;
+  padding-bottom:.9rem;
+}
+.scientist-found-row-sos svg:last-child{ color:var(--text-light); }
+
+/* ---------- current request ---------- */
+
+.scientist-found-label{
+  margin:.6rem 0 .5rem;
+  font-size:clamp(.8rem,.3vw + .74rem,.9rem);
+  font-weight:500;
+  color:#8D8D96;
+}
+
+.scientist-found-location{
+  display:flex;
+  align-items:center;
+  gap:.9rem;
+  padding:.5rem 0;
+}
+
+.scientist-found-location-text{
+  min-width:0;
+  font-size:clamp(.85rem,.3vw + .78rem,.98rem);
+  color:#7C7C86;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.scientist-found-dot{
+  position:relative;
+  width:30px;
+  height:30px;
+  border-radius:50%;
+  flex-shrink:0;
+}
+.scientist-found-dot::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  margin:auto;
+  width:12px;
+  height:12px;
+  border-radius:50%;
+}
+/* user = the purple of the map pin's pulse, scientist = the teal of the scientist badge */
+.scientist-found-dot-user{ background:#EBDDFD; }
+.scientist-found-dot-user::after{ background:#7A11F1; }
+.scientist-found-dot-scientist{ background:#D3F6F1; }
+.scientist-found-dot-scientist::after{ background:#14B8A6; }
+
+/* ---------- footer ---------- */
+
+.scientist-found-footer{
+  flex-shrink:0;
+  display:flex;
+  align-items:center;
+  gap:.9rem;
+  padding:.8rem clamp(1.2rem,4vw,1.8rem) clamp(1rem,3vw,1.4rem);
+  background:var(--surface);
+}
+
+.scientist-found-checkout{
+  flex:1 1 auto;
+  max-width:260px;
+  border:none;
+  border-radius:16px;
+  background:var(--primary);
+  color:#fff;
+  font-family:inherit;
+  font-size:clamp(.92rem,.4vw + .84rem,1.05rem);
+  font-weight:700;
+  padding:.95rem 1.5rem;
+  cursor:pointer;
+  box-shadow:0 8px 20px rgba(123,46,255,.3);
+  transition:var(--transition);
+}
+.scientist-found-checkout:hover{ background:var(--primary-hover); }
+.scientist-found-checkout:active{ transform:scale(.98); }
+
+.scientist-found-cancel{
+  flex:0 0 auto;
+  margin-left:.5rem;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:.5rem;
+  background:none;
+  border:none;
+  font-family:inherit;
+  padding:.6rem .4rem;
+  font-size:clamp(.95rem,.4vw + .86rem,1.1rem);
+  font-weight:500;
+  color:#9A9AA3;
+  cursor:pointer;
+  transition:color .2s ease;
+}
+.scientist-found-cancel:hover{ color:#E5484D; }
+
+@media(prefers-reduced-motion:reduce){
+  .scientist-found-sheet{ animation:none; }
+  .scientist-found-live::after{ animation:none; }
+}
+/* ---------- live status on the Booking Timeline row ---------- */
+
+.scientist-found-row-status{
+  font-size:.78rem;
+  font-weight:500;
+  color:#8D8D96;
+  white-space:nowrap;
+  max-width:42%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+.scientist-found-row-badge{
+  min-width:20px;
+  height:20px;
+  padding:0 6px;
+  border-radius:10px;
+  background:var(--primary);
+  color:#fff;
+  font-size:11px;
+  font-weight:700;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  animation:foundBadgePop .45s cubic-bezier(.34,1.56,.64,1);
+}
+
+@keyframes foundBadgePop{
+  0%{transform:scale(.2);opacity:0;}
+  100%{transform:scale(1);opacity:1;}
+}
+
+/* call button turns green while a call is going */
+.scientist-found-round-live{
+  background:#26C281;
+  box-shadow:0 6px 14px rgba(38,194,129,.4);
+}
+.scientist-found-round-live:hover{ background:#1FA970; }

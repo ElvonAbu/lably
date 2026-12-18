@@ -1,0 +1,6 @@
+.cc-overlay { position: fixed; inset: 0; z-index: 3200; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(0,0,0,.45); }
+.cc-card { width: 100%; max-width: 360px; padding: 24px 20px 14px; border-radius: 20px; background: #fff; color: #14213d; text-align: center; }
+.cc-title { margin: 0 0 6px; font-size: 19px; }
+.cc-text { margin: 0 0 18px; font-size: 14px; opacity: .7; }
+.cc-keep { width: 100%; padding: 14px; border: 0; border-radius: 14px; background: var(--primary, #1c7ed6); color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
+.cc-cancel { margin-top: 6px; padding: 12px; border: 0; background: transparent; color: #6b7280; font-size: 13px; cursor: pointer; }

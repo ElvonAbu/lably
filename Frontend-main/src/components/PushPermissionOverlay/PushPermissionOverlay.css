@@ -1,0 +1,190 @@
+.push-overlay{
+  position:fixed;
+  inset:0;
+  z-index:100001;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:1rem;
+  box-sizing:border-box;
+  overflow:hidden;
+  background:
+    radial-gradient(120% 55% at 50% -8%,rgba(123,46,255,.13) 0%,rgba(123,46,255,0) 70%),
+    #FBF9FF;
+}
+
+
+.push-card{
+  position:relative;
+  width:min(94vw,400px);
+  background:var(--surface,#fff);
+  border-radius:24px;
+  padding:clamp(1.4rem,4vw,2rem) clamp(1.2rem,4vw,1.8rem) 1.2rem;
+  text-align:center;
+  box-shadow:0 24px 60px rgba(90,40,180,.18), 0 0 0 1px rgba(123,46,255,.06);
+  box-sizing:border-box;
+  animation:pushIn .35s cubic-bezier(.32,.72,0,1);
+}
+
+@keyframes pushIn{
+  from{ opacity:0; transform:translateY(18px) scale(.97); }
+  to{ opacity:1; transform:translateY(0) scale(1); }
+}
+
+.push-icon{
+  width:72px;
+  height:72px;
+  margin:0 auto 1rem;
+  border-radius:50%;
+  background:#EFE4FF;
+  color:var(--primary,#7B2EFF);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 0 0 8px rgba(123,46,255,.07);
+}
+
+.push-bell{ transform-origin:50% 12%; animation:pushRing 2.6s ease-in-out infinite; }
+
+@keyframes pushRing{
+  0%,60%,100%{ transform:rotate(0); }
+  66%{ transform:rotate(14deg); }
+  72%{ transform:rotate(-12deg); }
+  78%{ transform:rotate(8deg); }
+  84%{ transform:rotate(-5deg); }
+  90%{ transform:rotate(0); }
+}
+
+.push-icon-danger{
+  background:#FFF1E0;
+  color:#E8590C;
+  box-shadow:0 0 0 8px rgba(232,89,12,.08);
+  animation:pushShake .5s ease .15s;
+}
+
+@keyframes pushShake{
+  0%,100%{ transform:translateX(0); }
+  25%{ transform:translateX(-5px); }
+  50%{ transform:translateX(5px); }
+  75%{ transform:translateX(-3px); }
+}
+
+.push-title{
+  font-size:clamp(1.2rem,4.5vw,1.45rem);
+  font-weight:700;
+  color:#1F1147;
+  margin-bottom:.55rem;
+}
+
+.push-text{
+  font-size:.9rem;
+  line-height:1.55;
+  color:var(--text-light,#666);
+  margin-bottom:1.1rem;
+}
+
+.push-perks{
+  list-style:none;
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:.4rem;
+  margin-bottom:1.3rem;
+}
+
+.push-perks li{
+  display:flex;
+  align-items:center;
+  gap:.35rem;
+  font-size:.74rem;
+  font-weight:600;
+  color:#5B1BB8;
+  background:#F4ECFF;
+  border-radius:999px;
+  padding:.3rem .65rem .3rem .35rem;
+}
+
+.push-perks li span{
+  width:20px;
+  height:20px;
+  border-radius:50%;
+  background:#fff;
+  color:var(--primary,#7B2EFF);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.push-hint{
+  display:flex;
+  gap:.5rem;
+  align-items:flex-start;
+  text-align:left;
+  font-size:.8rem;
+  line-height:1.5;
+  color:#7A4A00;
+  background:#FFF8E6;
+  border:1px solid #FBE3A6;
+  border-radius:12px;
+  padding:.65rem .8rem;
+  margin-bottom:1.1rem;
+}
+.push-hint svg{ flex:0 0 auto; margin-top:3px; }
+
+.push-primary,
+.push-danger{
+  width:100%;
+  height:48px;
+  border-radius:999px;
+  font-family:inherit;
+  font-size:.95rem;
+  font-weight:600;
+  cursor:pointer;
+  transition:transform .15s ease, background .2s ease, opacity .2s ease;
+}
+
+.push-primary{
+  border:none;
+  background:var(--primary,#7B2EFF);
+  color:#fff;
+  box-shadow:0 10px 22px rgba(123,46,255,.3);
+}
+.push-primary:hover:not(:disabled){ background:var(--primary-hover,#6524DF); }
+.push-primary:active:not(:disabled){ transform:scale(.98); }
+.push-primary:disabled{ opacity:.7; cursor:wait; }
+
+.push-danger{
+  margin-top:.6rem;
+  background:#fff;
+  color:#C92A2A;
+  border:1.5px solid #F5C2C2;
+}
+.push-danger:hover{ background:#FFF3F3; }
+
+.push-skip{
+  display:block;
+  margin:.85rem auto 0;
+  background:none;
+  border:none;
+  font-family:inherit;
+  font-size:.85rem;
+  font-weight:600;
+  color:#8D8D96;
+  cursor:pointer;
+  padding:.3rem .8rem;
+}
+.push-skip:hover{ color:#5B1BB8; }
+
+.push-card-warning .push-primary + .push-danger{ margin-top:.6rem; }
+.push-card-warning .push-hint + .push-primary{ margin-top:0; }
+
+.push-message{
+  margin-top:.9rem;
+  font-size:.8rem;
+  line-height:1.45;
+  color:#B3261E;
+  background:#FDECEC;
+  border-radius:10px;
+  padding:.55rem .75rem;
+  animation:pushShake .4s ease;
+}

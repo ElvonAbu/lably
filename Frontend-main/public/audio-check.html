@@ -1,0 +1,217 @@
+<!doctype html>
+<!-- CHANGED (Claude, audio-check #1): NEW FILE. Standalone microphone / voice-note / speaker test. No login, no framework, nothing is uploaded.
+     Open  https://<your tunnel address>/audio-check.html  on EACH device (phone and Mac). Delete this file before a real production build. -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Audio check — Lably</title>
+<style>
+  body{font-family:-apple-system,system-ui,Arial,sans-serif;margin:0;padding:16px;max-width:560px;margin-inline:auto;color:#111;background:#fff}
+  h1{font-size:22px;margin:0 0 4px} h2{font-size:16px;margin:0 0 8px}
+  .box{border:1px solid #e5e7eb;border-radius:12px;padding:12px;margin:12px 0}
+  button{font-size:16px;padding:10px 14px;border-radius:10px;border:1px solid #c7cbd1;background:#f3f4f6;margin:4px 6px 4px 0}
+  button.go{background:#2563eb;border-color:#2563eb;color:#fff}
+  .meter{height:14px;background:#eef0f2;border-radius:8px;overflow:hidden;margin:8px 0}
+  .meter>div{height:100%;width:0;background:#16a34a;transition:width .08s}
+  .ok{color:#15803d;font-weight:600} .bad{color:#b91c1c;font-weight:600} .dim{color:#6b7280;font-size:13px}
+  pre{white-space:pre-wrap;word-break:break-word;background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:10px;font-size:12px}
+  audio{width:100%;margin-top:6px}
+</style>
+</head>
+<body>
+<h1>Audio check</h1>
+<p class="dim" id="where"></p>
+
+<div class="box">
+  <h2>1. Microphone <span class="dim">(same settings as a call)</span></h2>
+  <button class="go" id="micBtn">Start 6-second mic test</button>
+  <div class="meter"><div id="micBar"></div></div>
+  <div id="micVerdict" class="dim">Press the button, allow the microphone, then talk or clap.</div>
+</div>
+
+<div class="box">
+  <h2>2. Voice note <span class="dim">(record 4 seconds, then play it back)</span></h2>
+  <button class="go" id="recApp">Record like the app</button>
+  <button id="recPlain">Record plain mic</button>
+  <div id="recVerdict" class="dim">“Like the app” uses the app's exact voice-note recording path. Talk for the whole 4 seconds.</div>
+  <audio id="player" controls playsinline></audio>
+</div>
+
+<div class="box">
+  <h2>3. Speaker</h2>
+  <button id="beepMedia">Beep (media player)</button>
+  <button id="beepWeb">Beep (web audio)</button>
+  <div class="dim">Turn the volume up and the iPhone silent switch OFF. Hearing one beep but not the other means this device mutes that kind of sound.</div>
+  <audio id="beepEl" playsinline></audio>
+</div>
+
+<div class="box">
+  <h2>4. What this device can play</h2>
+  <div id="support" class="dim"></div>
+</div>
+
+<div class="box">
+  <h2>Results <span class="dim">(send me this text)</span></h2>
+  <button id="copyBtn">Copy results</button>
+  <pre id="log"></pre>
+</div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const lines = [];
+function log(s) { lines.push(s); $("log").textContent = lines.join("\n"); }
+function setVerdict(el, ok, text) { el.className = ok ? "ok" : "bad"; el.textContent = text; }
+
+/* ---------- pure helpers (also unit-tested outside the browser) ---------- */
+function peakOf(samples) { let p = 0; for (let i = 0; i < samples.length; i++) { const a = Math.abs(samples[i]); if (a > p) p = a; } return p; }
+function rmsOf(samples) { let s = 0; for (let i = 0; i < samples.length; i++) s += samples[i] * samples[i]; return Math.sqrt(s / (samples.length || 1)); }
+function judgePeak(peak) { return peak < 0.005 ? "silent" : peak < 0.03 ? "very quiet" : "ok"; }
+function makeWav(seconds, hz, rate) {
+  const n = Math.floor(seconds * rate), buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); w(8, "WAVE"); w(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true);
+  v.setUint16(22, 1, true); v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  w(36, "data"); v.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.round(Math.sin((2 * Math.PI * hz * i) / rate) * 0.5 * 32767), true);
+  return new Uint8Array(buf);
+}
+function pickMimeType() { // same list and order as hooks/UseVoiceRecorder.js
+  if (typeof MediaRecorder === "undefined") return "";
+  return ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"].find((t) => MediaRecorder.isTypeSupported(t)) || "";
+}
+function decode(ctx, arrayBuffer) { // works on old Safari too (callback form)
+  return new Promise((res, rej) => { const p = ctx.decodeAudioData(arrayBuffer, res, rej); if (p && p.catch) p.then(res, rej); });
+}
+
+/* ---------- page ---------- */
+$("where").textContent = `${location.origin}  ·  secure page: ${window.isSecureContext}  ·  ${navigator.userAgent.replace(/\).*/, ")").slice(0, 90)}`;
+log(`PAGE ${location.origin}  secure=${window.isSecureContext}`);
+log(`UA ${navigator.userAgent}`);
+if (!window.isSecureContext) log("WARNING: not a secure (https) page, so the browser will not allow the microphone.");
+
+let micStream = null;
+function stopMic() { try { micStream && micStream.getTracks().forEach((t) => t.stop()); } catch {} micStream = null; }
+
+$("micBtn").onclick = async () => {
+  stopMic();
+  const verdict = $("micVerdict");
+  verdict.className = "dim"; verdict.textContent = "Asking for the microphone…";
+  let ctx;
+  try {
+    ctx = new (window.AudioContext || window.webkitAudioContext)(); // created inside the tap on purpose
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  } catch (e) {
+    setVerdict(verdict, false, `Microphone blocked or missing: ${e.name || e}. Allow it in the browser / system settings.`);
+    log(`MIC FAILED ${e.name}: ${e.message}`);
+    return;
+  }
+  const track = micStream.getAudioTracks()[0], st = track.getSettings ? track.getSettings() : {};
+  log(`MIC "${track.label}" rate=${st.sampleRate || "?"} echo=${st.echoCancellation} noise=${st.noiseSuppression} agc=${st.autoGainControl} muted=${track.muted} state=${track.readyState}`);
+  track.addEventListener("mute", () => log("MIC the system muted the microphone track"));
+  try { await ctx.resume(); } catch {}
+  log(`MIC audio engine state: ${ctx.state}`);
+  const an = ctx.createAnalyser(); an.fftSize = 1024;
+  ctx.createMediaStreamSource(micStream).connect(an); // not connected to the speaker: no feedback
+  const buf = new Float32Array(an.fftSize); let max = 0; const t0 = Date.now();
+  const tick = () => {
+    an.getFloatTimeDomainData(buf);
+    const r = rmsOf(buf), p = peakOf(buf); if (p > max) max = p;
+    $("micBar").style.width = Math.min(100, Math.round(r * 400)) + "%";
+    if (Date.now() - t0 < 6000) return requestAnimationFrame(tick);
+    stopMic(); try { ctx.close(); } catch {}
+    const j = judgePeak(max);
+    log(`MIC result: loudest peak ${max.toFixed(3)} -> ${j}`);
+    setVerdict(verdict, j === "ok",
+      j === "ok" ? `Microphone works (peak ${max.toFixed(2)}).`
+      : j === "silent" ? "The microphone delivered NO sound. Check this device's input (System Settings > Sound > Input level / chosen microphone, AirPods, iPhone Settings > Privacy > Microphone)."
+      : "The microphone is very quiet. Move closer, or raise the input level.");
+  };
+  tick();
+};
+
+async function record(variant) {
+  const verdict = $("recVerdict"), player = $("player");
+  verdict.className = "dim"; verdict.textContent = "Asking for the microphone…"; player.removeAttribute("src");
+  let stream, ctx = null, recStream;
+  try {
+    // exactly the constraints in hooks/UseVoiceRecorder.js
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true, channelCount: { ideal: 1 } } });
+  } catch (e) { setVerdict(verdict, false, `Microphone blocked or missing: ${e.name || e}`); log(`REC(${variant}) mic failed ${e.name}`); return; }
+  recStream = stream;
+  if (variant === "app") { // the app's boost + compressor graph, created AFTER the permission prompt, like the app does
+    try {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      log(`REC(app) audio engine right after creating it: ${ctx.state}`);
+      const src = ctx.createMediaStreamSource(stream), gain = ctx.createGain(), lim = ctx.createDynamicsCompressor(), dest = ctx.createMediaStreamDestination();
+      gain.gain.value = 2.4; lim.threshold.value = -18; lim.knee.value = 20; lim.ratio.value = 6; lim.attack.value = 0.003; lim.release.value = 0.2;
+      src.connect(gain); gain.connect(lim); lim.connect(dest);
+      if (ctx.state === "suspended") {
+        const ok = await Promise.race([ctx.resume().then(() => "resumed"), new Promise((r) => setTimeout(() => r("STUCK"), 2500))]);
+        log(`REC(app) resume(): ${ok}, state now ${ctx.state}`);
+      }
+      recStream = dest.stream;
+    } catch (e) { log(`REC(app) graph failed (${e.message}); falling back to the plain mic like the app does`); recStream = stream; }
+  }
+  const mime = pickMimeType(), chunks = [];
+  const rec = new MediaRecorder(recStream, { ...(mime ? { mimeType: mime } : {}), audioBitsPerSecond: 64000 });
+  rec.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+  const stopped = new Promise((r) => (rec.onstop = r));
+  rec.start();
+  for (let s = 4; s > 0; s--) { verdict.textContent = `Recording… talk now (${s})`; await new Promise((r) => setTimeout(r, 1000)); }
+  rec.stop(); await stopped;
+  stream.getTracks().forEach((t) => t.stop()); try { ctx && ctx.close(); } catch {}
+  const type = rec.mimeType || mime || "audio/webm", blob = new Blob(chunks, { type });
+  log(`REC(${variant}) type=${type} size=${blob.size} bytes`);
+  player.src = URL.createObjectURL(blob);
+  // 4 s of real speech is about 15-30 KB. A few hundred bytes means the microphone delivered pure silence (CHANGED (Claude, audio-check #3)).
+  if (blob.size < 2000) {
+    log(`REC(${variant}) only ${blob.size} bytes for 4 s = EMPTY: the microphone gave silence`);
+    setVerdict(verdict, false, `The recording is EMPTY (${blob.size} bytes for 4 seconds): the microphone delivered no sound. This is a microphone problem on this device, not a format problem.`);
+    return;
+  }
+  try {
+    const dctx = new (window.AudioContext || window.webkitAudioContext)();
+    const audio = await decode(dctx, await blob.arrayBuffer()); try { dctx.close(); } catch {}
+    const peak = peakOf(audio.getChannelData(0)), j = judgePeak(peak);
+    log(`REC(${variant}) decoded ${audio.duration.toFixed(1)} s, loudest peak ${peak.toFixed(3)} -> ${j}`);
+    setVerdict(verdict, j === "ok",
+      j === "ok" ? `Recorded sound is fine (peak ${peak.toFixed(2)}). Press play above: if you cannot hear it, the SPEAKER side is muted.`
+      : j === "silent" ? `The recording is SILENT (${variant === "app" ? "the app's recording path" : "plain mic"}). Try the other button: if only "like the app" is silent, the app's boost graph is the cause.`
+      : "The recording is very quiet.");
+  } catch (e) {
+    log(`REC(${variant}) cannot decode ${type} here: ${e.message || e}`);
+    setVerdict(verdict, false, `This device cannot read its own recording (${type}). Press play to see if it plays at all.`);
+  }
+}
+$("recApp").onclick = () => record("app").catch((e) => log(`REC error ${e.message}`));
+$("recPlain").onclick = () => record("plain").catch((e) => log(`REC error ${e.message}`));
+
+$("beepMedia").onclick = async () => {
+  const el = $("beepEl"); el.src = URL.createObjectURL(new Blob([makeWav(1, 440, 22050)], { type: "audio/wav" }));
+  try { await el.play(); log("SPEAKER media beep started"); } catch (e) { log(`SPEAKER media beep blocked: ${e.name}`); }
+};
+$("beepWeb").onclick = async () => {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)(); await ctx.resume();
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 440; g.gain.value = 0.3; o.connect(g); g.connect(ctx.destination);
+    o.start(); setTimeout(() => { o.stop(); ctx.close(); }, 1000); log(`SPEAKER web-audio beep started (engine ${ctx.state})`);
+  } catch (e) { log(`SPEAKER web-audio beep failed: ${e.message}`); }
+};
+
+(function support() {
+  const a = document.createElement("audio");
+  const rows = ["audio/webm; codecs=opus", "audio/mp4", "audio/mpeg", "audio/ogg; codecs=opus"].map((t) => `play ${t}: ${a.canPlayType(t) || "NO"}`);
+  const recs = typeof MediaRecorder === "undefined" ? ["recording: not supported"] : ["audio/webm;codecs=opus", "audio/mp4"].map((t) => `record ${t}: ${MediaRecorder.isTypeSupported(t) ? "yes" : "NO"}`);
+  $("support").innerHTML = rows.concat(recs).join("<br>");
+  log("SUPPORT " + rows.concat(recs).join(" | "));
+})();
+
+$("copyBtn").onclick = async () => {
+  try { await navigator.clipboard.writeText(lines.join("\n")); $("copyBtn").textContent = "Copied"; }
+  catch { const r = document.createRange(); r.selectNodeContents($("log")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $("copyBtn").textContent = "Selected: tap Copy"; }
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+/* ---------- call overlay ---------- */
+.lc-overlay{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;justify-content:space-between;align-items:center;
+  background:linear-gradient(180deg,#0f172a,#111827);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 56px) 24px calc(env(safe-area-inset-bottom,0px) + 48px);text-align:center}
+.lc-avatar{width:96px;height:96px;border-radius:50%;background:#4f46e5;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:700;margin:0 auto 16px}
+.lc-name{margin:0;font-size:26px;font-weight:600}
+.lc-status{margin:8px 0 0;font-size:16px;opacity:.85;font-variant-numeric:tabular-nums}
+.lc-warn{color:#fbbf24;opacity:1}
+.lc-bad{color:#f87171;opacity:1;font-size:20px;font-weight:600}
+.lc-audiotap{margin-top:18px;padding:10px 16px;border-radius:999px;border:0;background:#fbbf24;color:#111;font-weight:600}
+.lc-actions{display:flex;gap:40px;justify-content:center}
+.lc-btn{width:68px;height:68px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;background:#374151;color:#fff;cursor:pointer}
+.lc-btn.lc-red{background:#dc2626}.lc-btn.lc-green{background:#16a34a}.lc-btn.lc-on{background:#fff;color:#111}
+.lc-toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 12px);z-index:10001;border:0;
+  background:#fff;color:#111827;border:1px solid #e5e7eb;padding:10px 16px;border-radius:999px;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.12)}
+
+/* ---------- chat ---------- */
+.lc-chat{position:fixed;inset:0;z-index:9000;background:#f6f7f9;display:flex;flex-direction:column;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.lc-chat-head{display:flex;gap:10px;align-items:center;padding:12px 14px;background:#fff;border-bottom:1px solid #e5e7eb}
+.lc-chat-head small{display:block;color:#6b7280;font-size:12px}
+.lc-chat-back{border:0;background:transparent;padding:6px;cursor:pointer}
+.lc-chat-list{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.lc-chat-empty{margin:auto;color:#9aa0a6;font-size:14px}
+.lc-msg{display:flex;flex-direction:column;max-width:80%}
+.lc-mine{align-self:flex-end;align-items:flex-end}.lc-theirs{align-self:flex-start}
+.lc-bubble{padding:9px 13px;border-radius:16px;font-size:15px;line-height:1.35;word-break:break-word;white-space:pre-wrap}
+.lc-mine .lc-bubble{background:#4f46e5;color:#fff;border-bottom-right-radius:4px}
+.lc-theirs .lc-bubble{background:#fff;color:#111;border:1px solid #e5e7eb;border-bottom-left-radius:4px}
+.lc-meta{color:#9aa0a6;font-size:11px;margin-top:2px}
+.lc-chat-error{margin:0;padding:8px 14px;color:#b91c1c;font-size:13px;background:#fef2f2}
+.lc-chat-input{display:flex;gap:8px;padding:10px 12px;background:#fff;border-top:1px solid #e5e7eb}
+.lc-chat-input input{flex:1;padding:12px 14px;border-radius:999px;border:1px solid #d1d5db;font-size:16px;outline:none}
+.lc-chat-input button{width:44px;height:44px;border-radius:50%;border:0;background:#4f46e5;color:#fff;display:flex;align-items:center;justify-content:center}
+.lc-chat-input button:disabled{opacity:.4}
+
+/* chat: colour by ROLE so both devices agree (patient = indigo, scientist = teal); side = who sent it */
+.lc-who{font-size:11px;font-weight:600;color:#6b7280;margin:0 6px 2px}
+.lc-role-patient .lc-bubble{background:#4f46e5;color:#fff;border:0}
+.lc-role-scientist .lc-bubble{background:#0f766e;color:#fff;border:0}
+
+.lc-provider{margin:4px 0 0;font-size:12px;opacity:.55;text-transform:uppercase;letter-spacing:.08em}
+
+/* alerts button */
+.lc-alerts{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:8000;display:flex;flex-direction:column;gap:6px;align-items:flex-start;max-width:280px}
+.lc-alerts button{display:flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:10px 14px;background:#4f46e5;color:#fff;font-size:13px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+.lc-alerts-msg{margin:0;background:#fff;color:#111;border:1px solid #e5e7eb;border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.4}
+
+.lc-devlink{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:8px;z-index:7000;background:rgba(17,24,39,.78);color:#fff;font-size:12px;font-weight:600;padding:6px 10px;border-radius:999px;text-decoration:none}
+
+/* iPhone-style incoming call screen */
+.lc-overlay.lc-incoming{background:linear-gradient(180deg,#6f6c69 0%,#7b5a45 45%,#8a4a22 75%,#7a3a2c 100%)}
+.lc-incoming .lc-avatar{display:none}
+.lc-from{margin:0 0 4px;font-size:15px;opacity:.8}
+.lc-incoming .lc-name{font-size:32px;font-weight:600}
+.lc-incoming .lc-status{opacity:.8}
+.lc-incoming .lc-provider{display:none}
+.lc-incoming .lc-actions{width:100%;justify-content:space-between;padding:0 28px}
+.lc-act{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px}
+.lc-incoming .lc-btn{width:76px;height:76px}
+.lc-pulse{animation:lcpulse 1.4s ease-in-out infinite}
+@keyframes lcpulse{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.5)}50%{box-shadow:0 0 0 14px rgba(34,197,94,0)}}
+
+/* app-like feel when opened from the Home Screen */
+html,body{-webkit-tap-highlight-color:transparent}
